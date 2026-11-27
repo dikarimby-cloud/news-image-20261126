@@ -292,7 +292,7 @@ def pic_parliament(draw, box):
 
 # ---------- page ----------
 
-def build():
+def build(out_path="entry.png"):
     img = Image.new("RGB", (PAGE_W, PAGE_H), PAPER)
     d = ImageDraw.Draw(img)
 
@@ -373,8 +373,8 @@ def build():
     lines = wrap_text(d, ticker, tfont, PAGE_W - 56)
     assert len(lines) <= 2, f"ticker wraps to {len(lines)} lines"
     draw_para(d, 28, 972, ticker, tfont, PAGE_W - 56, (220, 225, 230))
-    img.save("entry.png", optimize=True)
-    print("saved entry.png", img.size)
+    img.save(out_path, optimize=True)
+    print("saved", out_path, img.size)
 
 
 if __name__ == "__main__":
