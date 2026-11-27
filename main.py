@@ -1,22 +1,21 @@
-"""Entry program for the make.fun bounty news-image-20261126.
+"""Entrypoint for the news-image-20261126 make.fun entry.
 
-Copies the pre-rendered front page (entry.png, drawn by draw.py from the
-verified news of Thursday 26 November 2026) to the output directory as
-entry.png. Standard library only; the copy is byte-identical on every run,
-so the grader's two runs always agree.
+Runs the newspaper front-page renderer and copies the finished
+1024x1024 image to /output/entry.png. Deterministic: two runs
+produce byte-identical output.
 """
 
 import os
 import shutil
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-OUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+import draw
 
 
-def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(HERE / "entry.png", OUT_DIR / "entry.png")
+def main():
+    draw.build()
+    os.makedirs("/output", exist_ok=True)
+    shutil.copyfile("entry.png", "/output/entry.png")
+    print("wrote /output/entry.png")
 
 
 if __name__ == "__main__":
