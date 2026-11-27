@@ -1,27 +1,30 @@
 """Entrypoint for the news-image-20261126 make.fun entry.
 
-Runs the newspaper front-page renderer and writes the finished
-1024x1024 image to $MAKEFUN_OUTPUT_DIR/entry.png (default /output).
-Deterministic: two runs produce byte-identical output.
+The entry image is rendered once, ahead of time, by draw.py (Pillow)
+and committed to the repo as entry.png. At grade time this program
+does NOT render anything: it only copies the pre-rendered entry.png
+into $MAKEFUN_OUTPUT_DIR (default /output).
+
+Why: the grader sandbox runs `python3 -P -s main.py` with no network
+and no guarantee that Pillow or the DejaVu fonts are installed. A
+stdlib-only copy keeps the grade run trivially reliable, and copying
+a fixed file is byte-identical on every run (deterministic).
 """
 
 import os
-import sys
+import shutil
+from pathlib import Path
 
-# The grader runs `python3 -P -s /bot/main.py`: safe-path mode does NOT
-# put the script's own directory on sys.path, so `import draw` fails
-# unless we add it explicitly.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import draw
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "entry.png"
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "entry.png")
-    draw.build(out_path)
-    print(f"wrote {out_path}")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dest = out_dir / "entry.png"
+    shutil.copyfile(SRC, dest)
+    print(f"wrote {dest}")
 
 
 if __name__ == "__main__":
